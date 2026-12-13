@@ -163,3 +163,12 @@ resource "aws_s3_bucket_notification" "logs_events" {
   bucket      = aws_s3_bucket.access_logs.id
   eventbridge = true
 }
+
+# Enable versioning for the access logs bucket
+resource "aws_s3_bucket_versioning" "access_logs_versioning" {
+  bucket = aws_s3_bucket.access_logs.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
