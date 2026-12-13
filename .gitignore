@@ -1,0 +1,14 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
+security-reports/
+*.pem
+.env
+*.key
+checkov-baseline.txt
+checkov-reassessment.txt
