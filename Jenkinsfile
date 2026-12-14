@@ -53,19 +53,17 @@ pipeline {
             }
         }
 
-        stage('Trivy IaC Scan') {
-            steps {
-                sh '''
-                    trivy config . \
-                    --exit-code 0 \
-                    --format table \
-                    --output security-reports/trivy-iac-report.txt
-
-                    cat security-reports/trivy-iac-report.txt
-                '''
-            }
-        }
-
+stage('Trivy IaC Scan') {
+    steps {
+        sh '''
+            trivy config . \
+              --severity HIGH,CRITICAL \
+              --exit-code 1 \
+              --format table \
+              --output security-reports/trivy-iac-report.txt
+        '''
+    }
+}
         stage('Secret Scanning') {
             steps {
                 sh '''
