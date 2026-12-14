@@ -1,6 +1,10 @@
 
 pipeline {
     agent any
+environment {
+    TF_IN_AUTOMATION = 'true'
+    TF_VAR_allowed_admin_cidr = '71.163.49.132/32'
+}
 
     options {
         disableConcurrentBuilds()
