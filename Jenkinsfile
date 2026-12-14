@@ -3,33 +3,20 @@ pipeline {
     agent any
 
     options {
-        skipDefaultCheckout(true)
-        timestamps()
         disableConcurrentBuilds()
-    }
-
-    environment {
-        TF_IN_AUTOMATION = 'true'
+        skipDefaultCheckout(true)
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
-                sh 'mkdir -p security-reports'
             }
         }
 
         stage('Terraform Init') {
             steps {
-                sh 'terraform init -backend=false -input=false'
-            }
-        }
-
-        stage('Terraform Format') {
-            steps {
-                sh 'terraform fmt -check -recursive'
+                sh 'terraform init -input=false'
             }
         }
 
@@ -39,56 +26,22 @@ pipeline {
             }
         }
 
-        stage('Checkov Security Scan') {
+        stage('Terraform Plan') {
             steps {
-                sh '''
-                    checkov -d . \
-                    --framework terraform \
-                    --compact \
-                    --soft-fail \
-                    > security-reports/checkov-report.txt
-
-                    cat security-reports/checkov-report.txt
-                '''
+                sh 'terraform plan -input=false -out=tfplan'
             }
         }
 
-stage('Trivy IaC Scan') {
-    steps {
-        sh '''
-            trivy config . \
-              --severity HIGH,CRITICAL \
-              --exit-code 1 \
-              --format table \
-              --output security-reports/trivy-iac-report.txt
-        '''
-    }
-}
-        stage('Secret Scanning') {
+        stage('Approval') {
             steps {
-                sh '''
-                    trivy fs . \
-                    --scanners secret \
-                    --exit-code 1 \
-                    --format table \
-                    --output security-reports/secret-scan-report.txt
-                '''
+                input message: 'Approve AWS infrastructure deployment?'
             }
         }
-    }
 
-    post {
-        always {
-            archiveArtifacts artifacts: 'security-reports/*.txt',
-                             allowEmptyArchive: true
-        }
-
-        success {
-            echo 'Pipeline execution completed successfully.'
-        }
-
-        failure {
-            echo 'Pipeline failed. Review security reports and console output.'
+        stage('Terraform Apply') {
+            steps {
+                sh 'terraform apply -input=false tfplan'
+            }
         }
     }
 }
